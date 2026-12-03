@@ -66,6 +66,35 @@ def acceptance_rejection(rng, n):
     return accepted, len(accepted) / n
 
 
+SIZES = [100, 1_000, 10_000, 100_000]
+
+
+def convergence(seed=SEED):
+    """Relative error (%) of the experimental mean and variance for growing n."""
+    rows = []
+    for name, (dist, _) in DISTS.items():
+        for n in SIZES:
+            x = dist.rvs(size=n, random_state=np.random.default_rng(seed))
+            rows.append({
+                "Distribucion": name, "n": n,
+                "Error media (%)": abs(x.mean() - dist.mean()) / abs(dist.mean()) * 100,
+                "Error varianza (%)": abs(x.var(ddof=1) - dist.var()) / dist.var() * 100,
+            })
+    df = pd.DataFrame(rows).round(4)
+    df.to_csv(OUT / "convergencia_n.csv", index=False)
+    fig, axes = plt.subplots(1, 2, figsize=(10, 4))
+    for ax, col in zip(axes, ["Error media (%)", "Error varianza (%)"]):
+        for name, g in df.groupby("Distribucion", sort=False):
+            ax.plot(g["n"], g[col].clip(lower=1e-4), marker="o", ms=3, label=name)
+        ax.set(xscale="log", yscale="log", title=col, xlabel="n", ylabel="Error relativo (%)")
+        ax.grid(alpha=0.3)
+    axes[1].legend(fontsize=7, ncol=2)
+    fig.tight_layout()
+    fig.savefig(OUT / "convergencia_n.png", dpi=120)
+    plt.close(fig)
+    return df
+
+
 def main():
     OUT.mkdir(exist_ok=True)
     rng = np.random.default_rng(SEED)
@@ -83,6 +112,8 @@ def main():
     table = pd.DataFrame(rows).round(4)
     table.to_csv(OUT / "tabla_comparativa.csv", index=False)
     print(table.drop(columns="Parametros").to_string(index=False))
+
+    convergence()
 
     acc, rate = acceptance_rejection(rng, N)
     print(f"\nAceptacion-rechazo: {len(acc)}/{N} aceptados, "

@@ -1,4 +1,4 @@
-# Práctica 10: Análisis y generación computacional de distribuciones de probabilidad (avance)
+# Práctica 10: Análisis y generación computacional de distribuciones de probabilidad
 
 Generación de 10 000 muestras (semilla fija 42) para nueve distribuciones, comparación de
 media, varianza y desviación estándar experimentales contra las teóricas, y un gráfico por
@@ -31,7 +31,8 @@ Salida en `results/`: nueve PNG y `tabla_comparativa.csv`.
 
 Demo con f(x)=2x, g=U(0,1), M=2: 4952/10 000 aceptados → tasa 49.52 % frente al 50 % teórico.
 
-## Pendiente
+## Reporte
 
-Análisis del efecto del tamaño de muestra, aplicaciones en computación, preguntas de control
-y reporte.
+[`Reporte_Practica_10.pdf`](Reporte_Practica_10.pdf): tabla comparativa, nueve gráficos, efecto
+del tamaño de muestra (`results/convergencia_n.csv`), aplicaciones y preguntas de control.
+Falta completar los prompts en la declaración de uso de IA.
