@@ -1,0 +1,10 @@
+Distribucion,Parametros,Media teorica,Media experimental,Varianza teorica,Varianza experimental,Desv. teorica,Desv. experimental
+Uniforme,"a=0, b=10",5.0,4.9712,8.3333,8.3071,2.8868,2.8822
+Beta,"alpha=2, beta=5",0.2857,0.2846,0.0255,0.0258,0.1597,0.1606
+Erlang,"k=3, lambda=0.5 (scale=2)",6.0,5.994,12.0,12.0317,3.4641,3.4687
+Triangular,"min=0, moda=3, max=10",4.3333,4.3574,4.3889,4.3671,2.095,2.0898
+Exponencial,lambda=0.5 (scale=2),2.0,1.9936,4.0,4.1062,2.0,2.0264
+Gamma,"k=2.5, theta=2",5.0,4.9762,10.0,10.0807,3.1623,3.175
+Poisson,lambda=4,4.0,4.0075,4.0,3.9058,2.0,1.9763
+Johnson,"SU: gamma=-1, delta=2, xi=0, lambda=1",0.5905,0.5936,0.4234,0.4483,0.6507,0.6696
+Normal,"mu=50, sigma=10",50.0,50.2517,100.0,99.8229,10.0,9.9911
