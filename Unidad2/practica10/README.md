@@ -31,8 +31,7 @@ Salida en `results/`: nueve PNG y `tabla_comparativa.csv`.
 
 Demo con f(x)=2x, g=U(0,1), M=2: 4952/10 000 aceptados → tasa 49.52 % frente al 50 % teórico.
 
-## Reporte
+## Pendiente
 
-[`Reporte_Practica_10.pdf`](Reporte_Practica_10.pdf): tabla comparativa, nueve gráficos, efecto
-del tamaño de muestra (`results/convergencia_n.csv`), aplicaciones y preguntas de control.
-Falta completar los prompts en la declaración de uso de IA.
+Reporte técnico, aplicaciones en computación y preguntas de control. El efecto del tamaño de
+muestra está en `results/convergencia_n.csv` y `results/convergencia_n.png`.
