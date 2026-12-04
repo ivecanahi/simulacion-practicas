@@ -1,0 +1,4 @@
+lambda,media_teorica,media_experimental,error_media_pct,varianza_teorica,varianza_experimental,error_varianza_pct
+0.5,2.000000,2.011358,0.567924,4.000000,3.962858,0.928552
+1.0,1.000000,1.005679,0.567924,1.000000,0.990714,0.928552
+2.0,0.500000,0.502840,0.567924,0.250000,0.247679,0.928552

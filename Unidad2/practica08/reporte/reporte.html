@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Reporte Técnico — Práctica 08</title>
+<link rel="stylesheet" href="../../assets/reporte.css">
+</head>
+<body>
+<table class="page">
+<thead><tr><td>
+  <div class="header">
+    <img src="../../assets/logo_unl.png" alt="Universidad Nacional de Loja">
+    <span>FEIRNNR - Carrera de Computación</span>
+  </div>
+</td></tr></thead>
+<tbody><tr><td>
+
+<h1>Reporte Técnico de Actividades<br>Práctico-Experimentales Nro. 008</h1>
+
+<h2>1.&nbsp; Datos de Identificación del Estudiante y la Práctica</h2>
+<table class="ident">
+  <tr><td>Nombre del estudiante(s)</td><td>Ivett Anahi Zaragocin Mora</td></tr>
+  <tr><td>Asignatura</td><td>Simulación</td></tr>
+  <tr><td>Ciclo</td><td>5</td></tr>
+  <tr><td>Unidad</td><td>U2: Generación de números pseudoaleatorios y generación de variables aleatorias</td></tr>
+  <tr><td>Resultado de aprendizaje de la unidad</td><td>R2. Interpreta los resultados de una Simulación, bajo los principios de solidaridad, transparencia, responsabilidad y honestidad.</td></tr>
+  <tr><td>Práctica Nro.</td><td>08</td></tr>
+  <tr><td>Título de la Práctica</td><td>Generación de variables aleatorias mediante el método de Transformada Inversa</td></tr>
+  <tr><td>Nombre del Docente</td><td>José Oswaldo Guamán Quinche</td></tr>
+  <tr><td>Fecha</td><td>19 y 20 de noviembre de 2026</td></tr>
+  <tr><td>Horario</td><td>Jueves 10h30 a 11h30 · Viernes 07h30 a 09h30</td></tr>
+  <tr><td>Lugar</td><td>Aula</td></tr>
+  <tr><td>Tiempo planificado en el Sílabo</td><td>3 horas</td></tr>
+</table>
+
+<h2>2.&nbsp; Objetivo(s) de la Práctica</h2>
+<p><b>Objetivo general:</b> implementar el método de la Transformada Inversa para generar variables aleatorias con distribuciones específicas, y contrastar las muestras obtenidas con sus distribuciones teóricas.</p>
+<p><b>Objetivos específicos:</b></p>
+<ol>
+  <li>Generar variables aleatorias uniformes U(0, 1) y exponenciales.</li>
+  <li>Implementar la Transformada Inversa para la distribución exponencial, X = −ln(1 − U) / λ.</li>
+  <li>Comparar las muestras obtenidas con las distribuciones teóricas mediante histogramas, medias, varianzas y errores porcentuales.</li>
+  <li>Analizar el efecto del parámetro λ y del tamaño de la muestra sobre la distribución generada.</li>
+</ol>
+
+<h2>3.&nbsp; Materiales, Reactivos, Equipos y Herramientas</h2>
+<h3>Materiales y reactivos:</h3>
+<ul class="square">
+  <li>Computador.</li>
+  <li>Python 3.13 con NumPy 2.5 [4] y Matplotlib 3.11 [5].</li>
+  <li>Java (OpenJDK 21).</li>
+  <li>Generadores de números pseudoaleatorios: <code>numpy.random.default_rng</code> en Python y <code>java.util.Random</code> en Java, ambos con semilla 42.</li>
+</ul>
+<h3>Equipos y herramientas:</h3>
+<ul class="square">
+  <li>Sistema operativo Linux, Visual Studio Code y Git/GitHub.</li>
+  <li>La guía menciona Pandas; no fue necesario. Las tablas se escribieron en CSV y Markdown con funciones propias (<code>a_csv</code> y <code>a_markdown</code>). Las pruebas unitarias usan <code>pytest</code> en Python y un ejecutor propio sin dependencias en Java.</li>
+</ul>
+
+<h2>4.&nbsp; Marco Conceptual</h2>
+
+<h3>4.1 Método de la Transformada Inversa</h3>
+<p>Sea F la función de distribución acumulada (FDA) de la variable que se desea generar y sea U ~ U(0, 1). Entonces X = F<sup>−1</sup>(U) tiene distribución F [1], [2]:</p>
+<p class="formula">X = F<sub>X</sub><sup>−1</sup>(U)</p>
+<p>La justificación es breve. Como F es creciente y P(U ≤ u) = u para u ∈ [0, 1], se cumple</p>
+<p class="formula">P(X ≤ x) = P(F<sup>−1</sup>(U) ≤ x) = P(U ≤ F(x)) = F(x)</p>
+<p>Por esta razón el método parte siempre de números uniformes: la FDA transforma cualquier variable continua en una uniforme en [0, 1], y la inversa realiza el camino contrario. Cada valor generado consume exactamente un número uniforme y no hay rechazos.</p>
+
+<h3>4.2 Distribución uniforme</h3>
+<p>La densidad de U ~ U(0, 1) es f(u) = 1 para 0 ≤ u ≤ 1 y 0 en otro caso. Su media es 1/2 y su varianza es 1/12 ≈ 0.083333 [3].</p>
+
+<h3>4.3 Distribución exponencial y obtención de la inversa</h3>
+<p>La distribución exponencial modela el tiempo de espera entre eventos independientes que ocurren a una tasa media constante λ &gt; 0 [3]. Su densidad es</p>
+<p class="formula">f(x) = λ e<sup>−λx</sup>, &nbsp;&nbsp; x ≥ 0</p>
+<p>Integrando de 0 a x se obtiene la FDA:</p>
+<p class="formula">F(x) = ∫<sub>0</sub><sup>x</sup> λ e<sup>−λt</sup> dt = 1 − e<sup>−λx</sup></p>
+<p>Para invertirla se iguala a U y se despeja x:</p>
+<p class="formula">U = 1 − e<sup>−λX</sup> &nbsp;⇒&nbsp; e<sup>−λX</sup> = 1 − U &nbsp;⇒&nbsp; −λX = ln(1 − U) &nbsp;⇒&nbsp; X = −ln(1 − U) / λ</p>
+<p>Los números se generan en [0, 1), de modo que 1 − U ∈ (0, 1] y ln(1 − U) siempre es finito. Como 1 − U también es U(0, 1), es equivalente usar −ln(U)/λ; se mantuvo la forma de la guía.</p>
+
+<h3>4.4 Media y varianza</h3>
+<p>Para la exponencial, E[X] = 1/λ y Var[X] = 1/λ² [3]. Con una muestra x<sub>1</sub>, …, x<sub>N</sub> se calculan la media x̄ y la varianza muestral, y se mide la diferencia con la teoría mediante el error porcentual:</p>
+<p class="formula">x̄ = (1/N) Σ x<sub>i</sub>, &nbsp;&nbsp; s² = Σ (x<sub>i</sub> − x̄)² / (N − 1), &nbsp;&nbsp; Error (%) = |experimental − teórico| / |teórico| · 100</p>
+<p>Como X<sub>λ</sub> = X<sub>1</sub>/λ, al aumentar λ la media y la desviación disminuyen en la misma proporción, y la densidad inicial f(0) = λ crece.</p>
+
+<h2>5.&nbsp; Procedimiento / Metodología Ejecutada</h2>
+<ol>
+  <li><b>Algoritmo 1, uniformes.</b> Se generaron N = 10 000 números U(0, 1) con semilla 42 (<code>generar_uniformes</code> en Python y <code>generarUniformes</code> en Java). Se calcularon su media y su varianza y se construyó el histograma.</li>
+  <li><b>Algoritmo 2, Transformada Inversa.</b> Se verificó λ &gt; 0 y se aplicó X = −ln(1 − U)/λ con λ = 0.5. Se muestran los primeros 10 valores y la cantidad de datos generados. Se usó <code>log1p(−u)</code>, equivalente a ln(1 − u) pero más preciso cuando u es pequeño.</li>
+  <li><b>Algoritmo 3, comparación con la teoría.</b> Se construyó el histograma normalizado de X (50 clases) y se dibujó sobre él la densidad teórica f(x) = λe<sup>−λx</sup>.</li>
+  <li><b>Algoritmo 4, medidas estadísticas.</b> Se calcularon la media y la varianza experimentales, las teóricas 1/λ y 1/λ², y los errores porcentuales.</li>
+  <li><b>Algoritmo 5, varios valores de λ.</b> Se repitió el proceso para λ = 0.5, 1.0 y 2.0 y se graficaron las tres distribuciones juntas. <b>Decisión de diseño:</b> los tres valores de λ reutilizan la misma muestra U. Así, lo único que cambia entre ellos es el parámetro. La consecuencia en los errores se analiza en la sección 6.3.</li>
+  <li><b>Tabla de resultados esperados.</b> Se completaron las columnas «por calcular» de la guía para los tres λ, en Python (<code>resultados.csv</code>) y en Java (<code>resultados_java.csv</code>).</li>
+  <li><b>Experimento adicional.</b> Para observar el efecto del tamaño de la muestra, se midió el error porcentual medio de la media y de la varianza (λ = 0.5) con N = 10<sup>2</sup>, …, 10<sup>6</sup>, promediando 30 semillas por cada N (<code>error_vs_n.csv</code>).</li>
+  <li><b>Verificación.</b> Se escribieron 34 pruebas con <code>pytest</code> y 18 pruebas en Java (validación de λ ≤ 0, valores calculados a mano, rangos de U y estructura del CSV). Todas pasan.</li>
+</ol>
+
+<h2>6.&nbsp; Resultados</h2>
+
+<h3>6.1 Variables uniformes</h3>
+<table class="data">
+  <tr><th class="left">Lenguaje</th><th>Generador</th><th>N</th><th>Media</th><th>Varianza</th></tr>
+  <tr><td class="left">Teoría</td><td>—</td><td>—</td><td>0.500000</td><td>0.083333</td></tr>
+  <tr><td class="left">Python</td><td>NumPy <code>default_rng(42)</code></td><td>10 000</td><td>0.497122</td><td>0.083071</td></tr>
+  <tr><td class="left">Java</td><td><code>java.util.Random(42)</code></td><td>10 000</td><td>0.503481</td><td>0.082317</td></tr>
+</table>
+<figure>
+  <img src="../results/histograma_uniformes.png" alt="Histograma de uniformes U(0,1)">
+  <figcaption>Figura 1. Histograma de los 10 000 uniformes generados en Python (30 clases) y densidad teórica f(u) = 1.</figcaption>
+</figure>
+<p>Las medias y varianzas experimentales están cerca de 0.5 y 1/12. La desviación estándar de una media de 10 000 uniformes es √(1/12/10 000) ≈ 0.0029, por lo que las diferencias observadas (−0.0029 en Python y +0.0035 en Java) son del orden de una desviación estándar, es decir, esperables. El histograma es aproximadamente plano, con las fluctuaciones normales del muestreo.</p>
+
+<h3>6.2 Variables exponenciales por Transformada Inversa</h3>
+<p>Con λ = 0.5 y la semilla 42 se generaron 10 000 valores de X. Los primeros diez fueron:</p>
+<table class="data">
+  <tr><th class="left">Lenguaje</th><th colspan="10">Primeros 10 valores de X (λ = 0.5)</th></tr>
+  <tr><td class="left">Python</td><td>2.9741</td><td>1.1556</td><td>3.9123</td><td>2.3905</td><td>0.1978</td><td>7.4282</td><td>2.8638</td><td>3.0842</td><td>0.2742</td><td>1.1971</td></tr>
+  <tr><td class="left">Java</td><td>2.6007</td><td>2.2991</td><td>0.7384</td><td>0.6489</td><td>2.1905</td><td>4.6738</td><td>0.9202</td><td>0.6452</td><td>1.2460</td><td>3.0548</td></tr>
+</table>
+<p>Los valores difieren entre lenguajes porque cada uno usa un generador distinto (sección 6.4). El histograma de la muestra de Python se muestra en la Figura 2 junto con la densidad teórica.</p>
+<figure>
+  <img src="../results/histograma_exponencial.png" alt="Histograma de X exponencial y densidad teórica">
+  <figcaption>Figura 2. Histograma de X (λ = 0.5, N = 10 000, 50 clases) y densidad teórica f(x) = λe<sup>−λx</sup>.</figcaption>
+</figure>
+<p>El histograma sigue la curva teórica. Las barras más altas están cerca de x = 0 y decrecen de forma monótona, con una cola larga a la derecha: el valor máximo de la muestra supera 20, aunque la mayoría de los datos está por debajo de 5. En la cola las barras son muy pequeñas y el ruido relativo es mayor.</p>
+
+<h3>6.3 Comparación de medidas estadísticas: teoría frente a experimento</h3>
+<p><b>Python</b> (<code>results/resultados.csv</code>, semilla 42, N = 10 000):</p>
+<table class="data">
+  <tr><th>λ</th><th>Media teórica</th><th>Media experimental</th><th>Error media (%)</th><th>Varianza teórica</th><th>Varianza experimental</th><th>Error varianza (%)</th></tr>
+  <tr><td>0.5</td><td>2.000000</td><td>1.987719</td><td>0.614071</td><td>4.000000</td><td>4.065129</td><td>1.628231</td></tr>
+  <tr><td>1.0</td><td>1.000000</td><td>0.993859</td><td>0.614071</td><td>1.000000</td><td>1.016282</td><td>1.628231</td></tr>
+  <tr><td>2.0</td><td>0.500000</td><td>0.496930</td><td>0.614071</td><td>0.250000</td><td>0.254071</td><td>1.628231</td></tr>
+</table>
+<p><b>Java</b> (<code>results/resultados_java.csv</code>, semilla 42, N = 10 000):</p>
+<table class="data">
+  <tr><th>λ</th><th>Media teórica</th><th>Media experimental</th><th>Error media (%)</th><th>Varianza teórica</th><th>Varianza experimental</th><th>Error varianza (%)</th></tr>
+  <tr><td>0.5</td><td>2.000000</td><td>2.011358</td><td>0.567924</td><td>4.000000</td><td>3.962858</td><td>0.928552</td></tr>
+  <tr><td>1.0</td><td>1.000000</td><td>1.005679</td><td>0.567924</td><td>1.000000</td><td>0.990714</td><td>0.928552</td></tr>
+  <tr><td>2.0</td><td>0.500000</td><td>0.502840</td><td>0.567924</td><td>0.250000</td><td>0.247679</td><td>0.928552</td></tr>
+</table>
+<p>Con N = 10 000, el error de la media es menor al 1 % y el de la varianza menor al 2 % en ambos lenguajes. Es importante notar un aspecto de la tabla: <b>los errores porcentuales son idénticos para los tres valores de λ</b> (0.614071 % y 1.628231 % en Python). No se trata de una coincidencia ni de un error de cálculo, sino de una consecuencia del diseño del experimento: los tres λ usan la <i>misma</i> muestra U. Como X<sub>λ</sub> = X<sub>1</sub>/λ, la media experimental se divide entre λ, la varianza experimental entre λ², y las teóricas también; en el cociente |exp − teo| / teo el factor λ se cancela. Por lo tanto, la tabla contiene en realidad <i>una sola</i> evidencia estadística de error por lenguaje, no tres independientes. Si se hubiera usado una muestra U distinta para cada λ, los errores serían diferentes (y todos del mismo orden de magnitud).</p>
+<figure>
+  <img src="../results/comparacion_lambdas.png" alt="Distribuciones exponenciales para distintos valores de lambda">
+  <figcaption>Figura 3. Histogramas y densidades teóricas de la exponencial para λ = 0.5, 1.0 y 2.0 (misma muestra U).</figcaption>
+</figure>
+<p>La Figura 3 muestra el efecto de λ: al aumentar λ, la densidad en x = 0 es mayor (f(0) = λ) y la cola decae más rápido, por lo que la media (1/λ) y la varianza (1/λ²) disminuyen. Los histogramas coinciden con sus densidades teóricas en los tres casos.</p>
+
+<h3>6.4 Comparación entre Python y Java</h3>
+<table class="data">
+  <tr><th class="left">Aspecto</th><th class="left">Python</th><th class="left">Java</th></tr>
+  <tr><td class="left">Generador uniforme</td><td class="left">NumPy <code>default_rng(42)</code>, basado en PCG64 [6]</td><td class="left"><code>java.util.Random(42)</code>, congruencial lineal de 48 bits [7]</td></tr>
+  <tr><td class="left">Fórmula de la transformada</td><td class="left">−log1p(−u)/λ</td><td class="left">−Math.log1p(−u)/λ</td></tr>
+  <tr><td class="left">Error de la media (λ = 0.5)</td><td class="left">0.614071 %</td><td class="left">0.567924 %</td></tr>
+  <tr><td class="left">Error de la varianza (λ = 0.5)</td><td class="left">1.628231 %</td><td class="left">0.928552 %</td></tr>
+  <tr><td class="left">Gráficos</td><td class="left">Sí (Matplotlib)</td><td class="left">No (solo CSV)</td></tr>
+  <tr><td class="left">Pruebas unitarias</td><td class="left">34 (pytest)</td><td class="left">18 (ejecutor propio)</td></tr>
+</table>
+<p>Ambas implementaciones aplican la misma lógica y las mismas convenciones (uniformes en [0, 1), varianza muestral, mismo cálculo del error), pero <b>no producen la misma muestra</b>: con la misma semilla 42, NumPy y <code>java.util.Random</code> son generadores distintos y entregan secuencias diferentes. Por eso las columnas experimentales de ambas tablas difieren, mientras que las teóricas son idénticas. A diferencia de la práctica 5, aquí no se esperaba coincidencia valor a valor; lo que se verifica es que ambas muestras reproducen la distribución teórica con errores del mismo orden. Que Java tenga errores menores en esta ejecución no indica que sea más preciso: es la variación esperable entre dos muestras distintas.</p>
+
+<h3>6.5 Error frente al tamaño de la muestra</h3>
+<p>Para comprobar que las diferencias no son errores del método sino variabilidad del muestreo, se calculó el error porcentual medio de 30 semillas para cada N, con λ = 0.5. La última columna de cada medida es una referencia teórica aproximada: si x̄ es aproximadamente normal con desviación σ/√N y σ = μ en la exponencial, el error absoluto esperado de la media es ≈ 79.8/√N %; para la varianza (cuya desviación relativa es ≈ √(8/N), porque el momento central de cuarto orden de la exponencial es 9σ⁴) es ≈ 225.7/√N %.</p>
+<table class="data">
+  <tr><th>N</th><th>Error de la media (%)</th><th>Referencia 79.8/√N</th><th>Error de la varianza (%)</th><th>Referencia 225.7/√N</th></tr>
+  <tr><td>100</td><td>6.532820</td><td>7.98</td><td>23.071653</td><td>22.57</td></tr>
+  <tr><td>1 000</td><td>2.321908</td><td>2.52</td><td>7.370216</td><td>7.14</td></tr>
+  <tr><td>10 000</td><td>0.825827</td><td>0.80</td><td>1.908160</td><td>2.26</td></tr>
+  <tr><td>100 000</td><td>0.275278</td><td>0.25</td><td>0.830422</td><td>0.71</td></tr>
+  <tr><td>1 000 000</td><td>0.070329</td><td>0.08</td><td>0.210047</td><td>0.23</td></tr>
+</table>
+<figure>
+  <img src="../results/error_vs_n.png" alt="Error porcentual medio frente a N">
+  <figcaption>Figura 4. Error porcentual medio de la media y de la varianza frente a N (λ = 0.5, promedio de 30 semillas, ejes logarítmicos).</figcaption>
+</figure>
+<p>En escala logarítmica ambas curvas son aproximadamente rectas con pendiente −1/2: al multiplicar N por 100 el error se divide entre ≈ 10 (media: 6.5 % → 0.83 % → 0.07 %). La varianza tiene un error mayor para cada N y converge de forma algo más irregular, porque depende de los valores extremos de la cola. Los valores observados siguen razonablemente la referencia teórica; las diferencias se deben a que cada fila promedia solo 30 semillas.</p>
+
+<h2>7.&nbsp; Preguntas de Control</h2>
+<ol>
+  <li><p class="question">¿Por qué es necesario generar primero números aleatorios uniformes para aplicar el método de la Transformada Inversa?</p>
+  <p>Porque el método se apoya en que F(X) ~ U(0, 1) para cualquier variable continua X con FDA F. Invertir esa relación (X = F<sup>−1</sup>(U)) exige disponer de una fuente de valores uniformes en [0, 1], que es lo que producen directamente los generadores pseudoaleatorios [1], [2]. Todas las demás distribuciones se obtienen transformando esa fuente básica.</p></li>
+  <li><p class="question">¿Qué relación existe entre la función de distribución acumulada y su función inversa?</p>
+  <p>F asigna a cada valor x su probabilidad acumulada u = P(X ≤ x), y F<sup>−1</sup> hace lo contrario: dado u, devuelve el cuantil x tal que F(x) = u. Para la exponencial, F(x) = 1 − e<sup>−λx</sup> y F<sup>−1</sup>(u) = −ln(1 − u)/λ, de modo que F<sup>−1</sup>(F(x)) = x. Generar X = F<sup>−1</sup>(U) equivale a elegir un nivel de probabilidad al azar y tomar el valor que lo alcanza.</p></li>
+  <li><p class="question">¿Por qué la distribución exponencial presenta una mayor concentración de valores cerca de cero?</p>
+  <p>Porque su densidad f(x) = λe<sup>−λx</sup> es máxima en x = 0 (f(0) = λ) y decrece monótonamente. Desde la transformada se ve igual: la mitad de los uniformes (U &lt; 0.5) se asigna al intervalo [0, ln 2/λ), mientras que el 10 % superior (U ≥ 0.9) se estira sobre toda la cola x ≥ ln 10/λ. Intervalos de igual probabilidad en U corresponden a intervalos cada vez más anchos en X. Con λ = 0.5, la mediana es ln 2/0.5 ≈ 1.39, menor que la media 2.</p></li>
+  <li><p class="question">¿Qué sucede con la media y la varianza cuando aumenta el parámetro λ?</p>
+  <p>Ambas disminuyen, porque E[X] = 1/λ y Var[X] = 1/λ². Con λ = 0.5, 1.0 y 2.0 las medias teóricas son 2.00, 1.00 y 0.50, y las varianzas 4.00, 1.00 y 0.25. La varianza disminuye más rápido (con el cuadrado de λ). Los resultados experimentales siguen la misma tendencia (sección 6.3 y Figura 3).</p></li>
+  <li><p class="question">¿Por qué existen diferencias entre las medidas estadísticas experimentales y las teóricas?</p>
+  <p>Porque la muestra es finita y aleatoria: la media y la varianza experimentales son a su vez variables aleatorias, que fluctúan alrededor de 1/λ y 1/λ² con una desviación que decrece como 1/√N. No indican un error del método. Lo confirma la sección 6.5: el error de la media baja de 6.5 % con N = 100 a 0.07 % con N = 10<sup>6</sup>. En la práctica intervienen además dos factores: los generadores pseudoaleatorios no son perfectamente uniformes y la aritmética de punto flotante tiene precisión finita; ambos efectos son mucho menores que el de la muestra finita. Las diferencias entre Python y Java se explican por el mismo motivo (muestras distintas).</p></li>
+  <li><p class="question">¿Qué ventajas ofrece el método de la Transformada Inversa frente a la generación directa de variables aleatorias?</p>
+  <p>Es general (sirve para cualquier distribución con F<sup>−1</sup> conocida o calculable), exacto (no aproxima la distribución), eficiente (usa un solo uniforme por valor, sin rechazos como en el método de aceptación-rechazo) y monótono: a un U mayor le corresponde un X mayor, lo que facilita reproducir resultados y comparar escenarios con los mismos números aleatorios [2], [8]. Su limitación es que necesita una inversa calculable; cuando no existe forma cerrada (por ejemplo, la normal), se recurre a aproximaciones numéricas u otros métodos [8].</p></li>
+  <li><p class="question">¿En qué situaciones reales podría utilizarse una distribución exponencial para modelar tiempos de espera?</p>
+  <p>Cuando los eventos ocurren de forma independiente a una tasa media constante: el tiempo entre llegadas de clientes a una ventanilla o a un cajero, el tiempo entre llamadas a un centro de atención telefónica, el tiempo entre fallas de un equipo sin desgaste apreciable, o el tiempo entre solicitudes a un servidor [3]. También se usa para el tiempo de servicio en modelos de colas como M/M/1.</p></li>
+</ol>
+
+<h2>8.&nbsp; Conclusiones</h2>
+<ul class="square">
+  <li>El método de la Transformada Inversa generó correctamente variables exponenciales: con N = 10 000 la media difiere de 1/λ en 0.61 % (Python) y 0.57 % (Java), y la varianza en 1.63 % y 0.93 %. Los histogramas siguen la densidad teórica λe<sup>−λx</sup>.</li>
+  <li>Los uniformes de partida tienen media y varianza cercanas a 0.5 y 1/12 (0.497122 y 0.083071 en Python; 0.503481 y 0.082317 en Java), por lo que son una base adecuada para la transformación.</li>
+  <li>El parámetro λ solo reescala la distribución: al aumentar λ, la media y la varianza disminuyen como 1/λ y 1/λ². Al reutilizar la misma muestra U, el error porcentual es idéntico para los tres valores de λ; la tabla aporta una sola evidencia de error por lenguaje.</li>
+  <li>El error es variabilidad del muestreo, no un defecto del método: decrece aproximadamente como 1/√N (media: 6.5 % con N = 100 y 0.07 % con N = 10<sup>6</sup>), y la varianza converge más lentamente que la media.</li>
+  <li>Python y Java producen muestras distintas con la misma semilla porque usan generadores diferentes (PCG64 y el congruencial de 48 bits de <code>java.util.Random</code>); ambas son estadísticamente coherentes con la teoría, y las diferencias entre sus tablas son esperables.</li>
+</ul>
+
+<h2>9.&nbsp; Recomendaciones</h2>
+<ul class="square">
+  <li>Usar muestras U independientes para cada λ si se desea evaluar el error de cada configuración como evidencia separada, o repetir el experimento con varias semillas y reportar el promedio y la dispersión, como se hizo en la sección 6.5.</li>
+  <li>Comparar con pruebas de bondad de ajuste (Kolmogorov-Smirnov o Chi-cuadrado, práctica 6) además de la media y la varianza, ya que dos distribuciones distintas pueden tener momentos parecidos.</li>
+  <li>Al comparar implementaciones en distintos lenguajes, no esperar coincidencia valor a valor si los generadores difieren; si se necesita, generar los uniformes una vez y compartirlos (por ejemplo, mediante un archivo CSV).</li>
+  <li>Aplicar el método a otras distribuciones con inversa explícita (Weibull, triangular) como extensión de la práctica.</li>
+</ul>
+
+<h2>10.&nbsp; Bibliografía / Referencias</h2>
+<div class="refs">
+  <p>[1] A. M. Law, <i>Simulation Modeling and Analysis</i>, 5th ed. New York, NY, USA: McGraw-Hill, 2015.</p>
+  <p>[2] J. Banks, J. S. Carson, B. L. Nelson y D. M. Nicol, <i>Discrete-Event System Simulation</i>, 5th ed. Upper Saddle River, NJ, USA: Pearson, 2010.</p>
+  <p>[3] D. C. Montgomery y G. C. Runger, <i>Applied Statistics and Probability for Engineers</i>, 7th ed. Hoboken, NJ, USA: Wiley, 2018.</p>
+  <p>[4] C. R. Harris <i>et al.</i>, “Array programming with NumPy,” <i>Nature</i>, vol. 585, pp. 357–362, 2020.</p>
+  <p>[5] J. D. Hunter, “Matplotlib: A 2D graphics environment,” <i>Computing in Science &amp; Engineering</i>, vol. 9, no. 3, pp. 90–95, 2007.</p>
+  <p>[6] M. E. O’Neill, “PCG: A family of simple fast space-efficient statistically good algorithms for random number generation,” Harvey Mudd College, Claremont, CA, USA, Tech. Rep. HMC-CS-2014-0905, 2014.</p>
+  <p>[7] Oracle, “Class Random,” <i>Java Platform, Standard Edition 21 API Specification</i>, java.util.Random.</p>
+  <p>[8] L. Devroye, <i>Non-Uniform Random Variate Generation</i>. New York, NY, USA: Springer-Verlag, 1986.</p>
+  <p>[9] J. O. Guamán Quinche, “Diapositivas semana 8 – Generación de variables aleatorias,” Universidad Nacional de Loja, 2026.</p>
+</div>
+
+<h2 class="page-break">11.&nbsp; Anexos</h2>
+<h3>Anexo A. Código fuente</h3>
+<p>El código completo está en el repositorio <b>github.com/ivecanahi/simulacion-practicas</b>, carpeta <code>ape8</code>. Se ejecuta desde esa carpeta con:</p>
+<pre>python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python -m pytest python -q       # pruebas de Python
+.venv/bin/python python/main.py            # pasos de la guía, gráficos y tablas
+javac -d java/out java/TransformadaInversa.java java/TransformadaInversaTests.java
+java -cp java/out TransformadaInversaTests # pruebas de Java
+java -cp java/out TransformadaInversa      # tabla de Java</pre>
+<p>Transformada Inversa en Python (<code>python/inversa.py</code>):</p>
+<pre>def transformada_inversa_exponencial(u, lam):
+    _validar_lambda(lam)
+    u = np.asarray(u, dtype=float)
+    if ((u &lt; 0) | (u &gt;= 1)).any():
+        raise ValueError("Todos los valores de U deben estar en [0, 1)")
+    return -np.log1p(-u) / lam
+
+def error_porcentual(experimental, teorico):
+    return abs(experimental - teorico) / abs(teorico) * 100.0</pre>
+<p>Transformada Inversa en Java (<code>java/TransformadaInversa.java</code>):</p>
+<pre>static double[] transformadaInversaExponencial(double[] u, double lambda) {
+    validarLambda(lambda);
+    double[] x = new double[u.length];
+    for (int i = 0; i &lt; u.length; i++) {
+        if (!(u[i] &gt;= 0 &amp;&amp; u[i] &lt; 1)) {
+            throw new IllegalArgumentException("Todos los valores de U deben estar en [0, 1)");
+        }
+        x[i] = -Math.log1p(-u[i]) / lambda;
+    }
+    return x;
+}</pre>
+
+<h3>Anexo B. Salida de los programas (resumen)</h3>
+<pre>$ .venv/bin/python python/main.py
+[1] Uniformes U(0,1): N = 10000, semilla = 42
+    media = 0.497122 (teórica 0.500000), varianza = 0.083071 (teórica 0.083333)
+[2] Transformada inversa con λ = 0.5
+    primeros 10 valores de X: 2.9741, 1.1556, 3.9123, 2.3905, 0.1978, 7.4282, 2.8638, 3.0842, 0.2742, 1.1971
+    cantidad de datos generados: 10000
+[4] Comparación de estadísticos
+    media:    experimental = 1.987719, teórica = 2.000000, error = 0.6141 %
+    varianza: experimental = 4.065129, teórica = 4.000000, error = 1.6282 %
+
+$ java -cp java/out TransformadaInversa
+[1] Uniformes U(0,1): N = 10000, semilla = 42
+    media = 0.503481 (teorica 0.500000), varianza = 0.082317 (teorica 0.083333)
+[4] Comparacion de estadisticos
+    media:    experimental = 2.011358, teorica = 2.000000, error = 0.5679 %
+    varianza: experimental = 3.962858, teorica = 4.000000, error = 0.9286 %</pre>
+
+<h3>Anexo C. Resultado de las pruebas unitarias</h3>
+<pre>$ .venv/bin/python -m pytest python -q
+..................................                                       [100%]
+34 passed
+
+$ java -cp java/out TransformadaInversaTests
+18 pruebas, 0 fallidas</pre>
+
+</td></tr></tbody>
+</table>
+</body>
+</html>
