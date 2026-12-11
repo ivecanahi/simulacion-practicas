@@ -1,4 +1,4 @@
-"""Presentación en consola de la tabla comparativa."""
+"""Presentación en consola de las tablas de simulación."""
 
 from . import CANTIDAD, SEMILLA
 
@@ -82,4 +82,24 @@ def formatear_tabla(tabla, color=False):
         "",
         _estilo("Tasas de aceptación (aceptación-rechazo)", "cian", color),
         aceptacion,
+    ])
+
+
+def formatear_puntos(conteos, color=False):
+    """Devuelve la tabla de puntos lanzados y muestras finales por distribución."""
+    def numero(valor):
+        return "—" if valor is None else f"{valor:,}".replace(",", " ")
+
+    filas = [
+        [nombre, numero(lanzados), numero(muestras), numero(rechazados)]
+        for nombre, lanzados, muestras, rechazados in conteos
+    ]
+    return "\n".join([
+        _estilo("Puntos lanzados por distribución", "cian", color),
+        _caja(
+            ["Distribución", "Puntos lanzados", "Muestras finales", "Propuestas rechazadas"],
+            filas,
+            color,
+            estilo_celda=lambda i: ["negrita", None, None, None],
+        ),
     ])

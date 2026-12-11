@@ -16,6 +16,7 @@ from scipy import stats
 
 # Numero de exponenciales independientes cuya suma forma la Erlang de forma 3.
 FORMA_ERLANG = 3
+NOMBRE_ERLANG = "Erlang(forma 3, escala 2)"
 
 
 def _muestrear_exponencial(rng, n):
@@ -43,6 +44,6 @@ def _muestrear_gamma(rng, n):
 
 DISTRIBUCIONES = {
     "Exponencial(escala 2)": (stats.expon(scale=2.0), _muestrear_exponencial),
-    "Erlang(forma 3, escala 2)": (stats.erlang(a=3, scale=2.0), _muestrear_erlang),
+    NOMBRE_ERLANG: (stats.erlang(a=3, scale=2.0), _muestrear_erlang),
     "Gamma(forma 2.5, escala 2)": (stats.gamma(a=2.5, scale=2.0), _muestrear_gamma),
 }

@@ -13,6 +13,7 @@ import numpy as np
 
 from . import CANTIDAD, SEMILLA
 from .distribuciones import CATALOGO, ENVOLVENTES
+from .esperas import FORMA_ERLANG, NOMBRE_ERLANG
 from .graficos import graficar
 from .tabla import comparar
 
@@ -35,6 +36,22 @@ def generar_resultados():
     return resultados
 
 
+def contar_puntos(resultados):
+    """Cuenta propuestas o sorteos visibles del muestreador, no los internos de NumPy."""
+    filas = []
+    for nombre, resultado in resultados.items():
+        cantidad = len(resultado["muestras"])
+        intentos = resultado["intentos"]
+        if intentos is None:
+            lanzados = cantidad * (FORMA_ERLANG if nombre == NOMBRE_ERLANG else 1)
+            rechazados = None
+        else:
+            lanzados = intentos
+            rechazados = intentos - cantidad
+        filas.append((nombre, lanzados, cantidad, rechazados))
+    return filas
+
+
 def guardar_graficos(resultados, directorio=DIRECTORIO_GRAFICOS):
     """Guarda un PNG numerado por distribución y devuelve las rutas creadas."""
     destino = Path(directorio)
@@ -48,9 +65,10 @@ def guardar_graficos(resultados, directorio=DIRECTORIO_GRAFICOS):
     return rutas
 
 
-def ejecutar(ruta_csv=RUTA_CSV, directorio_graficos=DIRECTORIO_GRAFICOS):
-    """Genera las muestras, el CSV y los gráficos; devuelve la tabla."""
-    resultados = generar_resultados()
+def ejecutar(ruta_csv=RUTA_CSV, directorio_graficos=DIRECTORIO_GRAFICOS, *, resultados=None):
+    """Genera el CSV y los gráficos; reutiliza las muestras si se proporcionan."""
+    if resultados is None:
+        resultados = generar_resultados()
     tabla = comparar(resultados, ruta_csv=ruta_csv)
     guardar_graficos(resultados, directorio_graficos)
     return tabla
